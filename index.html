@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>Elegy to an Old Tree</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500;1,600&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+  <style>
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    :root{--gold:#c59b62;--gold-light:#ecdabb;--cream:#f5efe5;--dark:#0c0b0a}
+    html,body{width:100%;height:100%;background:var(--dark);overflow:hidden;font-family:'Inter',sans-serif;color:var(--cream)}
+
+    /* ── Stage ─────────────────────────────── */
+    #stage{position:fixed;inset:0}
+
+    /* ── Slides ─────────────────────────────── */
+    .slide{position:absolute;inset:0;opacity:0;pointer-events:none;transition:opacity 2.2s cubic-bezier(.4,0,.2,1)}
+    .slide.active{opacity:1;pointer-events:all}
+
+    .slide-bg{
+      position:absolute;inset:0;
+      background-size:cover;background-position:center;
+      filter:brightness(.42) saturate(.72) contrast(1.04);
+      will-change:transform;
+    }
+    .slide.active .slide-bg{animation:kb 24s ease-in-out forwards}
+    @keyframes kb{0%{transform:scale(1.0) translate(0,0)}100%{transform:scale(1.1) translate(-1.5%,0.8%)}}
+
+    .slide-overlay{position:absolute;inset:0;z-index:1;
+      background:linear-gradient(to bottom,rgba(0,0,0,.08) 0%,rgba(0,0,0,.06) 40%,rgba(0,0,0,.78) 100%)}
+    .slide-vignette{position:absolute;inset:0;z-index:2;pointer-events:none;
+      background:radial-gradient(ellipse at 50% 44%,transparent 32%,rgba(0,0,0,.56) 100%)}
+    .slide-noise{position:absolute;inset:0;z-index:2;opacity:.032;pointer-events:none;
+      background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.72' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+      background-repeat:repeat;background-size:256px 256px}
+
+    /* ── Title slide ────────────────────────── */
+    .title-wrap{
+      position:absolute;inset:0;z-index:10;
+      display:flex;flex-direction:column;align-items:center;justify-content:center;
+      text-align:center;padding:0 22px 120px;
+      opacity:0;transition:opacity 1.2s ease .6s
+    }
+    .slide.active .title-wrap{opacity:1}
+    .title-main{
+      font-family:'Cormorant Garamond',serif;font-size:clamp(3rem,8vw,8rem);
+      font-weight:500;
+      background:linear-gradient(135deg,#c59b62 0%,#ecdabb 48%,#c59b62 100%);
+      -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+      margin-bottom:18px
+    }
+    .title-divider{width:72px;height:1px;background:linear-gradient(to right,transparent,var(--gold),transparent);margin:14px auto}
+    .title-sub{font-size:clamp(.78rem,1.3vw,.94rem);letter-spacing:.32em;text-transform:uppercase;color:rgba(245,239,229,.58)}
+
+    /* ── Caption ────────────────────────────── */
+    .caption-wrap{
+      position:absolute;bottom:clamp(90px,12vh,130px);left:50%;transform:translateX(-50%);
+      z-index:10;width:min(94vw,1000px);text-align:center;
+      opacity:0;transition:opacity 1.3s ease .9s
+    }
+    .slide.active .caption-wrap{opacity:1}
+    .caption-inner{
+      display:inline-block;
+      background:rgba(8,6,4,.52);
+      border:1px solid rgba(197,155,98,.26);
+      backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+      border-radius:22px;padding:20px 36px 22px
+    }
+    .cap-section{
+      font-family:'Inter',sans-serif;font-size:clamp(.6rem,.9vw,.72rem);
+      letter-spacing:.28em;text-transform:uppercase;color:var(--gold);margin-bottom:10px
+    }
+    .cap-verse{
+      font-family:'Cormorant Garamond',serif;
+      font-size:clamp(1.3rem,2.8vw,2.2rem);
+      line-height:1.3;color:var(--cream);font-weight:400
+    }
+    .cap-verse em{font-style:italic;color:rgba(245,239,229,.68)}
+
+    /* ── Progress ───────────────────────────── */
+    #progress-wrap{
+      position:fixed;bottom:66px;left:50%;transform:translateX(-50%);
+      width:min(94vw,1000px);z-index:50
+    }
+    #progress-track{
+      height:3px;background:rgba(255,255,255,.12);border-radius:999px;
+      overflow:hidden;cursor:pointer
+    }
+    #progress-bar{
+      height:100%;width:0;border-radius:999px;
+      background:linear-gradient(to right,var(--gold),var(--gold-light));
+      transition:width .22s linear
+    }
+
+    /* ── Controls ───────────────────────────── */
+    #controls{
+      position:fixed;bottom:14px;left:50%;transform:translateX(-50%);
+      display:flex;align-items:center;gap:10px;z-index:50;
+      background:rgba(14,10,8,.6);backdrop-filter:blur(14px);
+      border:1px solid rgba(255,255,255,.09);border-radius:999px;
+      padding:8px 18px
+    }
+    .ctrl-btn{
+      background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.09);
+      color:var(--cream);border-radius:50%;width:36px;height:36px;
+      font-size:1rem;cursor:pointer;display:flex;align-items:center;justify-content:center;
+      transition:background .2s
+    }
+    .ctrl-btn:hover{background:rgba(255,255,255,.16)}
+    #muteBtn{font-size:.8rem}
+    #slide-dots{display:flex;gap:6px;align-items:center}
+    .dot{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.2);cursor:pointer;transition:.3s}
+    .dot.active{background:var(--gold);transform:scale(1.35)}
+    #slide-counter{font-size:.78rem;color:rgba(245,239,229,.56);min-width:44px;text-align:center}
+    #time-disp{
+      position:fixed;top:18px;right:20px;z-index:50;
+      font-size:.74rem;letter-spacing:.08em;color:rgba(245,239,229,.45)
+    }
+
+    /* ── Audio notice banner ─────────────────── */
+    #audio-note{
+      position:fixed;top:0;left:0;right:0;z-index:200;
+      background:rgba(10,7,5,.9);backdrop-filter:blur(14px);
+      padding:13px 22px;display:flex;align-items:center;justify-content:space-between;gap:14px;
+      border-bottom:1px solid rgba(197,155,98,.28)
+    }
+    #audio-note p{font-size:.8rem;color:rgba(245,239,229,.78);max-width:900px;line-height:1.5}
+    #audio-note strong{color:var(--gold)}
+    #audio-note button{
+      background:rgba(197,155,98,.18);border:1px solid var(--gold);
+      color:var(--gold);border-radius:999px;padding:5px 16px;cursor:pointer;
+      white-space:nowrap;font-size:.78rem;transition:background .2s
+    }
+    #audio-note button:hover{background:rgba(197,155,98,.3)}
+
+    @media(prefers-reduced-motion:reduce){
+      .slide{transition:opacity .3s}
+      .slide.active .slide-bg{animation:none}
+    }
+  </style>
+</head>
+<body>
+
+
+
+<div id="stage">
+
+  <!-- SLIDE 1: TITLE -->
+  <div class="slide active" data-start="0" data-end="5" id="s1">
+    <div class="slide-bg" style="background-image:url('./assets/accfe309-66bc-4537-b529-caa90c37aa5e.png')"></div>
+    <div class="slide-overlay"></div><div class="slide-noise"></div><div class="slide-vignette"></div>
+    <div class="title-wrap">
+      <div class="title-main">Elegy to an Old Tree</div>
+      <div class="title-divider"></div>
+      <div class="title-sub">An original poem &nbsp;&middot;&nbsp; Adagio in G minor</div>
+    </div>
+  </div>
+
+  <!-- SLIDE 2: Verse I — looking silently -->
+  <div class="slide" data-start="5" data-end="20">
+    <div class="slide-bg" style="background-image:url('./assets/accfe309-66bc-4537-b529-caa90c37aa5e.png')"></div>
+    <div class="slide-overlay"></div><div class="slide-noise"></div><div class="slide-vignette"></div>
+    <div class="caption-wrap"><div class="caption-inner">
+      <div class="cap-section">Verse I</div>
+      <div class="cap-verse">I have been looking <em>silently</em><br>toward the street.</div>
+    </div></div>
+  </div>
+
+  <!-- SLIDE 3: Verse I — calling from the crypt -->
+  <div class="slide" data-start="20" data-end="34">
+    <div class="slide-bg" style="background-image:url('./assets/63e177bc-363a-418b-8033-2a275fd623de.png')"></div>
+    <div class="slide-overlay"></div><div class="slide-noise"></div><div class="slide-vignette"></div>
+    <div class="caption-wrap"><div class="caption-inner">
+      <div class="cap-section">Verse I</div>
+      <div class="cap-verse">A thought invades me, wildly,<br>calling from the crypt.</div>
+    </div></div>
+  </div>
+
+  <!-- SLIDE 4: Verse II — dip my leaves in myrrh -->
+  <div class="slide" data-start="34" data-end="50">
+    <div class="slide-bg" style="background-image:url('./assets/00351bcc-8911-4eac-a428-9878a1136999.png')"></div>
+    <div class="slide-overlay"></div><div class="slide-noise"></div><div class="slide-vignette"></div>
+    <div class="caption-wrap"><div class="caption-inner">
+      <div class="cap-section">Verse II</div>
+      <div class="cap-verse">A longing rises, quick as a match's spur,<br>to gently dip my leaves in myrrh.</div>
+    </div></div>
+  </div>
+
+  <!-- SLIDE 5: Chorus — brisk as ice -->
+  <div class="slide" data-start="50" data-end="64">
+    <div class="slide-bg" style="background-image:url('./assets/8141f095-9107-4b64-84ff-39342538be11.png')"></div>
+    <div class="slide-overlay"></div><div class="slide-noise"></div><div class="slide-vignette"></div>
+    <div class="caption-wrap"><div class="caption-inner">
+      <div class="cap-section">Chorus</div>
+      <div class="cap-verse">The air is brisk as ice,<br><em>a bitter breath across my bark</em></div>
+    </div></div>
+  </div>
+
+  <!-- SLIDE 6: Chorus — chrysanthemum -->
+  <div class="slide" data-start="64" data-end="76">
+    <div class="slide-bg" style="background-image:url('./assets/b66bac62-be72-4e1a-b8ab-8b24fdce7952.png')"></div>
+    <div class="slide-overlay"></div><div class="slide-noise"></div><div class="slide-vignette"></div>
+    <div class="caption-wrap"><div class="caption-inner">
+      <div class="cap-section">Chorus</div>
+      <div class="cap-verse">A taste of chrysanthemum,<br><em>a funeral flower in the dark</em></div>
+    </div></div>
+  </div>
+
+  <!-- SLIDE 7: Chorus — butterflies -->
+  <div class="slide" data-start="76" data-end="87">
+    <div class="slide-bg" style="background-image:url('./assets/350fd110-ff4c-4375-b4ba-a2c9a1854df3.png')"></div>
+    <div class="slide-overlay"></div><div class="slide-noise"></div><div class="slide-vignette"></div>
+    <div class="caption-wrap"><div class="caption-inner">
+      <div class="cap-section">Chorus</div>
+      <div class="cap-verse">A swarm of butterflies<br>keeps asking me to come.</div>
+    </div></div>
+  </div>
+
+  <!-- SLIDE 8: Verse III — sins / rain -->
+  <div class="slide" data-start="87" data-end="101">
+    <div class="slide-bg" style="background-image:url('./assets/4d3378ae-ff09-4d94-82cb-2bd39ff6737d.png')"></div>
+    <div class="slide-overlay"></div><div class="slide-noise"></div><div class="slide-vignette"></div>
+    <div class="caption-wrap"><div class="caption-inner">
+      <div class="cap-section">Verse III</div>
+      <div class="cap-verse">My sins burn in the sun,<br>my body washes in the rain.<br><em>My mind will never run again.</em></div>
+    </div></div>
+  </div>
+
+  <!-- SLIDE 9: Chorus reprise — bench / cherubs -->
+  <div class="slide" data-start="101" data-end="120">
+    <div class="slide-bg" style="background-image:url('./assets/24611b9d-b02c-4a6b-bd95-9c6ca3cc5e56.jpg')"></div>
+    <div class="slide-overlay"></div><div class="slide-noise"></div><div class="slide-vignette"></div>
+    <div class="caption-wrap"><div class="caption-inner">
+      <div class="cap-section">Chorus (Reprise)</div>
+      <div class="cap-verse">The air is brisk as ice &mdash; <em>a bitter breath across my bark</em><br>A taste of chrysanthemum, <em>a funeral flower in the dark</em><br>A swarm of butterflies keeps asking me to come.</div>
+    </div></div>
+  </div>
+
+  <!-- SLIDE 10: Chorus reprise continued — butterflies aerial -->
+  <div class="slide" data-start="120" data-end="133">
+    <div class="slide-bg" style="background-image:url('./assets/f91e76fa-6345-478d-a170-c154238c134b.png')"></div>
+    <div class="slide-overlay"></div><div class="slide-noise"></div><div class="slide-vignette"></div>
+    <div class="caption-wrap"><div class="caption-inner">
+      <div class="cap-section">Chorus (Reprise)</div>
+      <div class="cap-verse">A swarm of butterflies<br>keeps asking me to come.</div>
+    </div></div>
+  </div>
+
+  <!-- SLIDE 11: Outro — falls asleep -->
+  <div class="slide" data-start="133" data-end="200">
+    <div class="slide-bg" style="background-image:url('./assets/80f1864d-43be-422e-a6e2-128f60098377.png')"></div>
+    <div class="slide-overlay"></div><div class="slide-noise"></div><div class="slide-vignette"></div>
+    <div class="caption-wrap"><div class="caption-inner">
+      <div class="cap-section">Outro</div>
+      <div class="cap-verse">I have been looking toward the street.<br>The old tree leans,<br><em>and finally falls asleep.</em></div>
+    </div></div>
+  </div>
+
+</div><!-- /stage -->
+
+<!-- Progress bar -->
+<div id="progress-wrap">
+  <div id="progress-track"><div id="progress-bar"></div></div>
+</div>
+
+<!-- Controls -->
+<div id="controls">
+  <button class="ctrl-btn" id="prevBtn" aria-label="Previous slide">&#8249;</button>
+  <button class="ctrl-btn" id="playBtn" aria-label="Play / Pause">&#9654;</button>
+  <button class="ctrl-btn" id="nextBtn" aria-label="Next slide">&#8250;</button>
+  <button class="ctrl-btn" id="muteBtn" aria-label="Mute">&#128266;</button>
+  <div id="slide-dots"></div>
+  <span id="slide-counter">1 / 11</span>
+</div>
+
+<div id="time-disp">0:00</div>
+
+<!-- AUDIO — place Elegy-to-an-Old-Tree.m4a in ./assets/ -->
+<audio id="audio" preload="auto">
+  <!--<source src="./assets/Elegy-to-an-Old-Tree.m4a" type="audio/mp4">-->
+  <source src="./assets/Elegy-to-an-Old-Tree.m4a" type="audio/x-m4a">
+  <!-- <source src="./assets/narration.m4a" type="audio/mp4"> -->
+</audio>
+
+<script>
+(function () {
+  'use strict';
+
+  const audio   = document.getElementById('audio');
+  const playBtn = document.getElementById('playBtn');
+  const muteBtn = document.getElementById('muteBtn');
+  const slides  = Array.from(document.querySelectorAll('.slide'));
+  const dotsWrap = document.getElementById('slide-dots');
+  const counter  = document.getElementById('slide-counter');
+  const bar      = document.getElementById('progress-bar');
+  const track    = document.getElementById('progress-track');
+  const timeDisp = document.getElementById('time-disp');
+  const total    = slides.length;
+  let manualNav  = false;
+
+  /* ── Build dot indicators ── */
+  slides.forEach((_, i) => {
+    const d = document.createElement('div');
+    d.className = 'dot' + (i === 0 ? ' active' : '');
+    d.addEventListener('click', () => jumpToSlide(i));
+    dotsWrap.appendChild(d);
+  });
+  updateCounter(0);
+
+  /* ── Helpers ── */
+  function fmt(s) {
+    const m = Math.floor(s / 60), sec = Math.floor(s % 60);
+    return m + ':' + String(sec).padStart(2, '0');
+  }
+
+  function activateSlide(idx) {
+    slides.forEach((s, i) => s.classList.toggle('active', i === idx));
+    document.querySelectorAll('.dot').forEach((d, i) => d.classList.toggle('active', i === idx));
+    updateCounter(idx);
+  }
+
+  function updateCounter(idx) {
+    counter.textContent = (idx + 1) + ' / ' + total;
+  }
+
+  function slideIndexForTime(t) {
+    let best = 0;
+    for (let i = 0; i < slides.length; i++) {
+      const s = parseFloat(slides[i].dataset.start || 0);
+      if (t >= s) best = i;
+    }
+    return best;
+  }
+
+  function jumpToSlide(idx) {
+    manualNav = true;
+    const st = parseFloat(slides[idx].dataset.start || 0);
+    if (!isNaN(st)) audio.currentTime = st;
+    activateSlide(idx);
+    setTimeout(() => { manualNav = false; }, 600);
+  }
+
+  /* ── RAF ticker ── */
+  function tick() {
+    const t   = audio.currentTime;
+    const dur = isFinite(audio.duration) ? audio.duration : 200;
+    bar.style.width = ((t / dur) * 100).toFixed(2) + '%';
+    timeDisp.textContent = fmt(t) + (isFinite(audio.duration) ? ' / ' + fmt(dur) : '');
+
+    if (!manualNav) {
+      const idx = slideIndexForTime(t);
+      const cur = slides.findIndex(s => s.classList.contains('active'));
+      if (idx !== cur) activateSlide(idx);
+    }
+    requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+
+  /* ── Seek on progress click ── */
+  track.addEventListener('click', e => {
+    const rect = track.getBoundingClientRect();
+    const pct  = (e.clientX - rect.left) / rect.width;
+    audio.currentTime = pct * (isFinite(audio.duration) ? audio.duration : 200);
+  });
+
+  /* ── Play / Pause ── */
+  playBtn.addEventListener('click', async () => {
+    if (audio.paused) {
+      try {
+        await audio.play();
+      } catch (err) {
+        alert('Audio file not found. Place  Elegy-to-an-Old-Tree.m4a  in an  assets/  folder next to this HTML file, then press Play again.');
+      }
+    } else {
+      audio.pause();
+    }
+  });
+
+  audio.addEventListener('play',  () => { playBtn.innerHTML = '&#9646;&#9646;'; });
+  audio.addEventListener('pause', () => { playBtn.innerHTML = '&#9654;'; });
+  audio.addEventListener('ended', () => { playBtn.innerHTML = '&#9654;'; });
+
+  /* ── Mute ── */
+  muteBtn.addEventListener('click', () => {
+    audio.muted = !audio.muted;
+    muteBtn.innerHTML = audio.muted ? '&#128263;' : '&#128266;';
+  });
+
+  /* ── Prev / Next ── */
+  document.getElementById('prevBtn').addEventListener('click', () => {
+    const cur = slides.findIndex(s => s.classList.contains('active'));
+    jumpToSlide(Math.max(0, cur - 1));
+  });
+  document.getElementById('nextBtn').addEventListener('click', () => {
+    const cur = slides.findIndex(s => s.classList.contains('active'));
+    jumpToSlide(Math.min(total - 1, cur + 1));
+  });
+
+  /* ── Keyboard ── */
+  document.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight' || e.key === 'PageDown') { e.preventDefault(); document.getElementById('nextBtn').click(); }
+    if (e.key === 'ArrowLeft'  || e.key === 'PageUp')   { e.preventDefault(); document.getElementById('prevBtn').click(); }
+    if (e.key === ' ')                                  { e.preventDefault(); playBtn.click(); }
+    if (e.key === 'm' || e.key === 'M')                 { muteBtn.click(); }
+  });
+
+  /* ── Touch swipe ── */
+  let tx = 0;
+  document.addEventListener('touchstart', e => { tx = e.touches[0].clientX; }, { passive: true });
+  document.addEventListener('touchend', e => {
+    const diff = tx - e.changedTouches[0].clientX;
+    if (Math.abs(diff) > 50) {
+      if (diff > 0) document.getElementById('nextBtn').click();
+      else          document.getElementById('prevBtn').click();
+    }
+  });
+
+})();
+</script>
+</body>
+</html>
